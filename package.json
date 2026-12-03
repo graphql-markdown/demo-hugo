@@ -17,12 +17,12 @@
     "@graphql-markdown/graphql": "^1.4.1",
     "@graphql-markdown/printer-legacy": "^1.21.1",
     "@graphql-markdown/utils": "^1.14.5",
-    "@graphql-tools/url-loader": "^10.0.9",
-    "glob": "^14.0.6",
+    "@graphql-tools/url-loader": "^10.0.10",
+    "glob": "^14.0.7",
     "graphql": "^17.1.0"
   },
   "devDependencies": {
-    "@argos-ci/playwright": "^7.10.0",
+    "@argos-ci/playwright": "^7.10.3",
     "@playwright/test": "^1.65.1",
     "serve": "^14.2.8"
   }
