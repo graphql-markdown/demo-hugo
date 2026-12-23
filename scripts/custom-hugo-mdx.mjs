@@ -68,6 +68,21 @@ const COLUMNS_OPEN = "{{% columns %}}";
 const COLUMNS_CLOSE = "{{% /columns %}}";
 const indexWriteQueue = new Map();
 
+// Fixed locale so the card order does not depend on the host environment
+const CARD_SORT_LOCALE = "en";
+const CARD_SORT_OPTIONS = { sensitivity: "variant", numeric: true };
+const CARD_LINE_PATTERN = /^\{\{< card href="[^"]*" >\}\} (.*) \{\{< \/card >\}\}$/;
+
+const cardName = (line) => CARD_LINE_PATTERN.exec(line)?.[1] ?? line;
+
+// Hooks fire in write-completion order: keep the cards sorted by entity name
+const sortCards = (cards) =>
+  [...new Set(cards)].sort(
+    (a, b) =>
+      cardName(a).localeCompare(cardName(b), CARD_SORT_LOCALE, CARD_SORT_OPTIONS) ||
+      a.localeCompare(b, CARD_SORT_LOCALE, CARD_SORT_OPTIONS),
+  );
+
 const queueIndexUpdate = async (indexFilePath, update) => {
   const previous = indexWriteQueue.get(indexFilePath) ?? Promise.resolve();
   const next = previous
@@ -109,7 +124,11 @@ const hugoAfterRenderTypeEntitiesHook = async (event) => {
         const closeIndex = indexLines.indexOf(COLUMNS_CLOSE);
 
         if (openIndex !== -1 && closeIndex !== -1 && closeIndex > openIndex) {
-          indexLines.splice(closeIndex, 0, cardLine, "");
+          const cards = indexLines
+            .slice(openIndex + 1, closeIndex)
+            .filter((line) => line !== "");
+          const sorted = sortCards([...cards, cardLine]).flatMap((line) => [line, ""]);
+          indexLines.splice(openIndex + 1, closeIndex - openIndex - 1, ...sorted);
         } else {
           if (indexLines[indexLines.length - 1] !== "") {
             indexLines.push("");
